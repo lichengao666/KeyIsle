@@ -4,6 +4,8 @@
 
 [下载 Android 测试版 / Download beta](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.0-beta.1) · [English](#english) · Android 13+ · Kotlin / Jetpack Compose
 
+[源码可用 · Source available · MITNC-1.0](LICENSE)
+
 ## 界面预览 · Screenshots
 
 新版界面预览，使用虚构数据，已发布的 Beta 1 外观略有不同。  
@@ -71,3 +73,11 @@ On Windows use gradlew.bat. Release signing keys are not included. Run the follo
 ~~~sh
 ./gradlew -PisleTest connectedDebugAndroidTest
 ~~~
+
+## 许可证 · License
+
+密屿的原创代码与文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。除协议列明的 Anthropic 及相关排除对象外，使用者可依照许可条款使用、修改、分发和销售本项目。分发时请保留版权声明和完整许可文本。由于对特定主体有限制，本项目属于源码可用项目，不符合 [OSI 开源定义](https://opensource.org/osd)第 5 条。第三方组件仍适用各自的许可证。
+
+Original KeyIsle code and documentation are licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Except for Anthropic and other parties excluded by the license, users may use, modify, distribute and sell the work subject to its terms. Retain the copyright notice and full license when redistributing. The exclusion makes this project source-available under a license that does not meet section 5 of the [Open Source Definition](https://opensource.org/osd). Third-party components retain their own licenses.
+
+SPDX: `LicenseRef-MITNC-1.0` · [协议来源 / License source](https://github.com/the-shop/mitnc)

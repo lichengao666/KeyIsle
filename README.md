@@ -1,25 +1,22 @@
 # 密屿 KeyIsle
 
-**你的密码，你的孤岛。** · An offline password manager for Android.
+[![中文](docs/zh.svg)](README.md) [![English](docs/en.svg)](README.en.md)
 
-[下载 Android 测试版 / Download beta](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.0-beta.1) · [English](#english) · Android 13+ · Kotlin / Jetpack Compose
+**你的密码，你的孤岛。**
 
-[源码可用 · Source available · MITNC-1.0](LICENSE)
+[下载 APK · 1.0.1](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.1/KeyIsle-1.0.1.apk) · [更新日志](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.1) · Android 13+ · [MITNC-1.0](LICENSE)
 
-## 界面预览 · Screenshots
-
-新版界面预览，使用虚构数据，已发布的 Beta 1 外观略有不同。  
-Preview of the upcoming design with sample data. The Beta 1 release looks slightly different.
-
-| 创建保险库 · Welcome | 保险库 · Vault | 智能分类 · Groups | 深色模式 · Dark mode |
+| 创建保险库 | 保险库 | 智能分类 | 深色模式 |
 |:---:|:---:|:---:|:---:|
-| ![创建保险库](docs/screenshots/welcome.png) | ![保险库](docs/screenshots/vault.png) | ![智能分类](docs/screenshots/tags.png) | ![深色设置](docs/screenshots/settings.png) |
+| ![创建保险库](docs/screenshots/welcome.png) | ![保险库](docs/screenshots/vault.png) | ![智能分类](docs/screenshots/tags.png) | ![深色模式](docs/screenshots/settings.png) |
 
-## 中文介绍
+截图使用虚构数据。
+
+## 产品介绍
 
 密屿是一款个人使用的离线密码管理器。你可以只填名称和密码，也可以为同一平台保存多个账号，再按需要添加邮箱、手机号、恢复码或自定义字段。应用无需注册，不申请联网权限，界面为简体中文。
 
-**当前版本为公开测试版，尚未完成独立安全审计。请使用虚构数据试用，暂勿存放真实密码、银行卡 PIN 或恢复码。**
+**尚未完成独立安全审计。请使用虚构数据试用，暂勿存放真实密码、银行卡 PIN 或恢复码。**
 
 ### 从录入到找回
 
@@ -36,28 +33,7 @@ Preview of the upcoming design with sample data. The Beta 1 release looks slight
 
 应用使用 AES-GCM 加密本地保险库，通过 PBKDF2-HMAC-SHA256 派生主密码保护密钥。普通备注可搜索。复制或粘贴时，请留意系统剪贴板和第三方输入法。反馈问题请用虚构示例，不要上传真实凭据、备份文件或包含隐私的截图。
 
-## English
-
-KeyIsle keeps a personal password vault on your Android device. Save a name and password on their own, or keep several accounts for one service with custom fields for email addresses, phone numbers and recovery codes. No registration is required. The app requests no Internet permission. **The app interface is currently in Simplified Chinese.**
-
-**Public beta. KeyIsle has not undergone an independent security audit. Use sample data only. Keep real passwords, banking PINs and recovery codes out of this build.**
-
-### What you can do
-
-- **Import with a preview.** Paste one entry and fix its formatting, or paste up to 100 rows from a spreadsheet. Review duplicates before saving. Parsing runs locally.
-- **Find an entry as you type.** Pin favorites or browse by usage frequency. Search names, usernames, tags, notes and ordinary custom fields. Passwords and protected fields are excluded.
-- **Review changes.** Tap a card to edit it. Expand the history to see only the fields that changed. Previous passwords are masked by default and retained in the encrypted vault and backups.
-- **Restore selectively.** Compare a backup with your vault before importing. By default, only missing items are added. For a changed account, keep the local version, update it or save another copy. Full replacement requires separate confirmation.
-
-### Try it
-
-1. Download the APK from the release assets above and install it on Android 13 or later.
-2. Create a master password. Settings offer optional biometric unlock and separate idle and background lock timers.
-3. Open 设置 → 备份与恢复 to export an encrypted .kis file. Store the backup password separately. There is no cloud sync or password recovery service. Verify your backup before uninstalling or switching devices.
-
-KeyIsle encrypts the local vault with AES-GCM and derives a key from the master password using PBKDF2-HMAC-SHA256. Ordinary notes are searchable. Be mindful of the system clipboard and third-party keyboards. Use fictional examples in bug reports and never attach credentials or backup files.
-
-## 本地构建 / Build locally
+## 本地构建
 
 JDK 25 · Android SDK 37 · Gradle Wrapper 9.6.0
 
@@ -68,16 +44,16 @@ JDK 25 · Android SDK 37 · Gradle Wrapper 9.6.0
 
 Windows 用户请使用 gradlew.bat。发布签名需自行配置。仅在空白测试设备上运行界面测试。
 
-On Windows use gradlew.bat. Release signing keys are not included. Run the following only on a clean test device. It creates sample data under a separate QA application ID.
-
 ~~~sh
 ./gradlew -PisleTest connectedDebugAndroidTest
 ~~~
 
-## 许可证 · License
+## Star 变化曲线
+
+[![Star History](https://api.star-history.com/svg?repos=lichengao666/KeyIsle&type=Date)](https://www.star-history.com/#lichengao666/KeyIsle&Date)
+
+## 许可证
 
 密屿的原创代码与文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。除协议列明的 Anthropic 及相关排除对象外，使用者可依照许可条款使用、修改、分发和销售本项目。分发时请保留版权声明和完整许可文本。由于对特定主体有限制，本项目属于源码可用项目，不符合 [OSI 开源定义](https://opensource.org/osd)第 5 条。第三方组件仍适用各自的许可证。
 
-Original KeyIsle code and documentation are licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Except for Anthropic and other parties excluded by the license, users may use, modify, distribute and sell the work subject to its terms. Retain the copyright notice and full license when redistributing. The exclusion makes this project source-available under a license that does not meet section 5 of the [Open Source Definition](https://opensource.org/osd). Third-party components retain their own licenses.
-
-SPDX: `LicenseRef-MITNC-1.0` · [协议来源 / License source](https://github.com/the-shop/mitnc)
+SPDX: `LicenseRef-MITNC-1.0` · [协议来源](https://github.com/the-shop/mitnc)

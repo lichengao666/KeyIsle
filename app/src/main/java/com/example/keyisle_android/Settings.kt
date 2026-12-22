@@ -112,7 +112,7 @@ import androidx.compose.foundation.selection.selectableGroup
             }
         }
     }
-    Text("密屿  ·  V1.0",Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+    Text("密屿  ·  V1.0.1",Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center,
         color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=13.sp)
     if(dialog.endsWith("自动锁定")){
         val background=dialog=="后台自动锁定"
@@ -220,5 +220,3 @@ private fun durationLabel(seconds:Int)=when {
     },confirmButton={TextButton({save(seconds)},enabled=choice != -2 || seconds in 1..86400){Text("确定")}},
         dismissButton={TextButton(dismiss){Text("取消")}})
 }
-
-

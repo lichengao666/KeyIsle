@@ -15,7 +15,7 @@ import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.delay
 import org.json.*
 
-val colors=listOf(0xff0064c7,0xff008578,0xff784abc,0xffb83470,0xff455a75).map{Color(it)}
+val colors=listOf(0xff046DAE,0xff007C70,0xff7155AF,0xffAF4068,0xff445E78).map{Color(it)}
 val kinds=listOf("普通文本","保密文本","多行文本","保密多行文本","手机号","邮箱","网址","日期")
 val pages=listOf("保险库","标签","工具","设置")
 fun uid()=java.util.UUID.randomUUID().toString()
@@ -57,8 +57,7 @@ fun JSONObject.ids():List<String> {
             isAppearanceLightNavigationBars=!dark
         }
     }
-    MaterialTheme(typography=IsleTypography,colorScheme=if(dark)darkColorScheme(primary=androidx.compose.ui.graphics.lerp(primary,Color.White,.45f),background=Color(0xff101620),surface=Color(0xff1b2431))
-        else lightColorScheme(primary=primary,background=Color(0xfff2f6fc),surface=Color.White)){
+    MaterialTheme(typography=IsleTypography,colorScheme=islePalette(primary,dark)){
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             Box(Modifier.safeDrawingPadding().imePadding()){
                 val db=a.db
@@ -79,22 +78,15 @@ fun JSONObject.ids():List<String> {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(14.dp)){
         Spacer(Modifier.height(44.dp))
         val blue=MaterialTheme.colorScheme.primary
-        Canvas(Modifier.size(106.dp)){
-            val w=size.width
-            drawCircle(blue.copy(.09f))
-            drawOval(blue,androidx.compose.ui.geometry.Offset(.16f*w,.62f*w),androidx.compose.ui.geometry.Size(.68f*w,.16f*w))
-            drawCircle(blue,.14f*w,androidx.compose.ui.geometry.Offset(.5f*w,.36f*w),style=androidx.compose.ui.graphics.drawscope.Stroke(.045f*w))
-            drawRoundRect(blue,androidx.compose.ui.geometry.Offset(.28f*w,.38f*w),androidx.compose.ui.geometry.Size(.44f*w,.3f*w),androidx.compose.ui.geometry.CornerRadius(.06f*w))
-            drawCircle(Color.White,.04f*w,androidx.compose.ui.geometry.Offset(.5f*w,.52f*w))
-        }
+        IsleLogo(100)
         Text("密屿",fontSize=42.sp,fontFamily=FontFamily.Serif,letterSpacing=6.sp)
         Text("KEYISLE",letterSpacing=6.sp,color=blue,fontWeight=FontWeight.Light)
-        Text("你的密码，你的孤岛。")
+        Text("你的密码，你的孤岛。",color=MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         input(if(create)"创建主密码（至少 8 位）" else "主密码",pass,true){pass=it}
         if(create){
             input("确认主密码",confirm,true){confirm=it}
-            Text("请牢记主密码。遗忘后无法找回，未备份的数据可能永久丢失。")
+            Text("请牢记主密码。遗忘后无法找回，未备份的数据可能永久丢失。",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Button({
             if(create&&(pass.length<8||pass.isBlank()||pass!=confirm))a.message("请检查密码长度和两次输入")
@@ -138,10 +130,10 @@ fun JSONObject.ids():List<String> {
     Scaffold(bottomBar={if(main)NavigationBar(containerColor=MaterialTheme.colorScheme.surface){
         pages.forEachIndexed{i,p->NavigationBarItem(tab==i,{tab=i},icon={Glyph(listOf(R.drawable.isle_lock,R.drawable.isle_tag,R.drawable.isle_tool,R.drawable.isle_gear)[i],26)},label={Text(p)},colors=NavigationBarItemDefaults.colors(
             selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary,
-            indicatorColor=Color.Transparent,unselectedIconColor=MaterialTheme.colorScheme.onSurfaceVariant.copy(.75f)))}
+            indicatorColor=MaterialTheme.colorScheme.primaryContainer,unselectedIconColor=MaterialTheme.colorScheme.onSurfaceVariant.copy(.75f)))}
     }},floatingActionButton={if(main&&tab<2)FloatingActionButton({go(if(tab==0)"编辑账号" else "编辑标签")},containerColor=MaterialTheme.colorScheme.primary,contentColor=MaterialTheme.colorScheme.onPrimary){Text("＋",fontSize=28.sp)}}){pad->
         key(tab,screen){
-        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
             PageHeader(if(main) pages[tab] else screen,main,tab,{back()},{go("批量添加")},{a.lock()})
             when(if(main)pages[tab] else screen){
                 "保险库"->{
@@ -208,14 +200,19 @@ fun JSONObject.ids():List<String> {
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Column(Modifier.weight(1f)){
                                 if(x.optBoolean("pinned"))Text("置顶",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-                                Text(x.str("name"),fontSize=20.sp,fontWeight=FontWeight.Bold)
-                                if(x.str("user").isNotBlank())Text(x.str("user"))
+                                Text(x.str("name"),fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+                                if(x.str("user").isNotBlank())Text(x.str("user"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton({save("accounts",x.copyJson().put("star",!x.optBoolean("star")))}){Text(if(x.optBoolean("star"))"★" else "☆",color=Color(0xffbd8a19),fontSize=24.sp)}
                         }
                         chips{tags.filter{it.str("id") in x.ids()}.forEach{t->pill(t.str("name"),false,t.tint()){filter=t.str("id")}}}
+                        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                         SecretLine(x.str("pass")){a.used(x)}
-                        chips{if(x.str("user").isNotBlank())action("复制账号"){a.copyAccountField(x,"user")};action("复制密码"){a.copyAccountField(x,"pass")};action("编辑"){go("编辑账号",x)}}
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                            if(x.str("user").isNotBlank())TextButton({a.copyAccountField(x,"user")}){Text("复制账号")}
+                            TextButton({a.copyAccountField(x,"pass")}){Text("复制密码")}
+                            TextButton(open){Text("编辑")}
+                        }
                         }
                         }
                     }}
@@ -293,6 +290,7 @@ fun JSONObject.ids():List<String> {
     a.pending?.let{Backup(a,db,it)}
 }
 fun JSONObject.tint()=colors[optInt("color").coerceIn(0,4)]
+
 
 
 

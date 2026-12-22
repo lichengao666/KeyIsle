@@ -25,3 +25,9 @@ local.properties
 .env
 keystore.properties
 signing.properties
+
+# Private signing transfer files
+KeyIsle-Portable*
+KeyIsle_Developer_Backup*
+portable.key
+*.dpapi

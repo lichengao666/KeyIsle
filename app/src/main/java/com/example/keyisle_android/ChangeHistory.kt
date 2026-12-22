@@ -60,12 +60,12 @@ internal fun JSONObject.recordChanges(old:JSONObject,tags:List<JSONObject>){
     val history=remember(item){item.rows("history").asReversed()}
     var expanded by remember(LocalMaskEpoch.current){mutableStateOf(false)}
     panel{
-        Text("创建于 "+stamp(item.optLong("created"))+"\n修改于 "+stamp(item.optLong("updated")),
+        Text((if(LocalEnglish.current)"Created " else "创建于 ")+stamp(item.optLong("created"))+(if(LocalEnglish.current)"\nUpdated " else "\n修改于 ")+stamp(item.optLong("updated")),
             style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().clickable(enabled=history.isNotEmpty()){expanded=!expanded}.heightIn(min=48.dp),
             verticalAlignment=Alignment.CenterVertically){
-            Text("修改记录（${history.size}）",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+            Text(if(LocalEnglish.current)"Changes (${history.size})" else "修改记录（${history.size}）",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
             if(history.isNotEmpty())Box(Modifier.rotate(if(expanded)90f else 0f)){Glyph(R.drawable.isle_next,18)}
         }
         if(expanded)history.forEach{event->
@@ -74,13 +74,18 @@ internal fun JSONObject.recordChanges(old:JSONObject,tags:List<JSONObject>){
                 val secret=change.optBoolean("secret")
                 var shown by remember{mutableStateOf(false)}
                 LaunchedEffect(shown){if(shown){delay(10000);shown=false}}
+                val en=LocalEnglish.current
+                val label=change.str("label")
                 fun display(k:String)=when{
-                    change.str(k).isEmpty()->"（空）"
+                    change.str(k).isEmpty()->if(en)"(empty)" else "（空）"
                     secret && !shown->"••••••••"
+                    en && label in listOf("收藏","置顶","移入回收站")->if(change.str(k)=="开启")"On" else "Off"
+                    en && label.endsWith("的类型")->translate(change.str(k),true)
+                    en->"“"+change.str(k)+"”"
                     else->"「"+change.str(k)+"」"
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    Text("将"+change.str("label")+display("before")+"修改为"+display("after"),Modifier.weight(1f))
+                    Text(if(LocalEnglish.current)(if(label.endsWith("的类型"))label.removeSuffix("的类型")+" type" else tr(label))+"  "+display("before")+" → "+display("after") else "将"+change.str("label")+display("before")+"修改为"+display("after"),Modifier.weight(1f))
                     if(secret)EyeButton(shown){shown=!shown}
                 }
             }
@@ -88,5 +93,3 @@ internal fun JSONObject.recordChanges(old:JSONObject,tags:List<JSONObject>){
         }
     }
 }
-
-

@@ -4,34 +4,42 @@
 
 **An offline password manager for Android.**
 
-[Download APK · 1.0.2](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.2/KeyIsle-1.0.2.apk) · [Release notes](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.2) · Android 13+ · [MITNC-1.0](LICENSE)
+[Download APK · 1.0.3](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.3/KeyIsle-1.0.3.apk) · [Release notes](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.3) · Android 13+ · [MITNC-1.0](LICENSE)
 
-| Welcome | Vault | Groups | Dark mode |
+KeyIsle keeps up to **five separate local vaults** on one Android device. Give each user a name and avatar color, then choose a master password or one-tap access. All parsing and storage stay on the device. No registration or Internet permission is required.
+
+| Choose a user | Personal vault | Smart groups | Security in dark mode |
 |:---:|:---:|:---:|:---:|
-| ![Welcome](docs/screenshots/welcome.png) | ![Vault](docs/screenshots/vault.png) | ![Groups](docs/screenshots/tags.png) | ![Dark mode](docs/screenshots/settings.png) |
+| ![Choose a user](docs/screenshots/en-welcome.png) | ![Personal vault](docs/screenshots/en-vault.png) | ![Smart groups](docs/screenshots/en-tags.png) | ![Security in dark mode](docs/screenshots/en-settings.png) |
 
-Screenshots use fictional data.
-
-## Overview
-
-KeyIsle keeps a personal password vault on your Android device. Save a name and password on their own, or keep several accounts for one service with custom fields for email addresses, phone numbers and recovery codes. No registration is required. The app requests no Internet permission. **The app interface is currently in Simplified Chinese.**
+Version 1.0.3 · English interface · Fictional data only.
 
 **KeyIsle has not undergone an independent security audit. Use sample data only. Keep real passwords, banking PINs and recovery codes out of this build.**
 
+### New in 1.0.3
+
+- **Choose a user on launch.** Select **＋ Add user** to create a vault. Use **Manage** to rename a user, change the avatar color or permanently delete that user's local data. Back up first.
+- **Set security per user.** Open **Settings → Security & privacy** to enable, change or disable the master password and configure idle and background lock timers. Biometric unlock is available for password-protected vaults on supported devices.
+- **Choose the interface language.** Use the language button on the welcome screen or **Settings → Language**. Simplified Chinese and English are available. The choice applies to all users and leaves saved entries unchanged.
+
+**One-tap access** uses Android Keystore to protect the vault key on this device. Anyone who can use the unlocked phone can open that vault. Locking it returns to user selection. Set a master password to require authentication.
+
 ### What you can do
+
+- **Save a name and password alone.** Login is optional. Add phone numbers, email addresses and recovery codes as needed. Generate passwords in Tools and browse automatic groups under Tags.
 
 - **Import with a preview.** Paste one entry and fix its formatting, or paste up to 100 rows from a spreadsheet. Review duplicates before saving. Parsing runs locally.
 - **Find an entry as you type.** Pin favorites or browse by usage frequency. Search names, usernames, tags, notes and ordinary custom fields. Passwords and protected fields are excluded.
 - **Review changes.** Tap a card to edit it. Expand the history to see only the fields that changed. Previous passwords are masked by default and retained in the encrypted vault and backups.
 - **Restore selectively.** Compare a backup with your vault before importing. By default, only missing items are added. For a changed account, keep the local version, update it or save another copy. Full replacement requires separate confirmation.
 
-### Try it
+### Install or update
 
-1. Download the APK from the release assets above and install it on Android 13 or later.
-2. Create a master password. Settings offer optional biometric unlock and separate idle and background lock timers.
-3. Open 设置 → 备份与恢复 to export an encrypted .kis file. Store the backup password separately. There is no cloud sync or password recovery service. Verify your backup before uninstalling or switching devices.
+1. Download the APK above for Android 13 or later. On first launch, tap **English** and choose **＋ Add user**.
+2. **Upgrading from 1.0.2?** Export an encrypted backup first. Install the official APK over the existing app without uninstalling or clearing its data. Select **Default user** and use your existing master password. The original vault stays in place and counts as one of the five users.
+3. **Back up each user separately.** Open **Settings → Backup & restore** in each vault and export a `.kis` file with a separate backup password. Verify the backups before changing devices. There is no cloud sync or password recovery service.
 
-KeyIsle encrypts the local vault with AES-GCM and derives a key from the master password using PBKDF2-HMAC-SHA256. Ordinary notes are searchable. Be mindful of the system clipboard and third-party keyboards. Use fictional examples in bug reports and never attach credentials or backup files.
+Local vaults use AES-GCM. Password-protected vaults derive the wrapping key with PBKDF2-HMAC-SHA256. Ordinary notes are searchable. Be mindful of the system clipboard and third-party keyboards. Use fictional examples in bug reports and never attach credentials or backup files.
 
 ## Build locally
 

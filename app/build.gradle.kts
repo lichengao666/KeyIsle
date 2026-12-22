@@ -13,15 +13,16 @@ android {
         applicationId = "com.example.keyisle_android"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.0.2"
+        versionCode = 5
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         debug {
-            if (providers.gradleProperty("isleTest").isPresent) applicationIdSuffix = ".qa"
+            if (providers.gradleProperty("profileTest").isPresent) applicationIdSuffix = ".profiles.qa"
+            else if (providers.gradleProperty("isleTest").isPresent) applicationIdSuffix = ".qa"
         }
         release {
             optimization {

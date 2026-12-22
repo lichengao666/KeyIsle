@@ -7,12 +7,12 @@ import org.junit.Assert.*
 class FlowTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
     @Test fun createSaveAndUnlock(){
-        Assume.assumeTrue(ui.activity.packageName.endsWith(".qa") && !ui.activity.store.exists())
+        Assume.assumeTrue(ui.activity.packageName.endsWith(".qa") && ui.activity.people.isEmpty())
         fun type(i:Int,s:String){ui.onAllNodes(hasSetTextAction())[i].performScrollTo().performTextInput(s)}
         fun click(s:String){ui.onNodeWithText(s).performScrollTo().performClick()}
         fun waitFor(s:String){ui.waitUntil(30000){ui.onAllNodesWithText(s).fetchSemanticsNodes().isNotEmpty()}}
         val p="demo-test-321"
-        type(0,p);type(1,p);click("创建保险库")
+        click("＋ 添加用户");type(0,"QA user");type(1,p);type(2,p);click("创建保险库")
         waitFor("保险库")
         ui.onNodeWithText("＋").performClick()
         val heading=ui.onNodeWithText("编辑账号").fetchSemanticsNode().boundsInRoot
@@ -55,7 +55,7 @@ class FlowTest {
         ui.onNodeWithText("删除").performClick()
         ui.onNodeWithText("取消").performClick()
         assertEquals(1L,ui.activity.db!!.rows("accounts").single().getLong("uses"))
-        click("锁定");waitFor("解锁")
+        click("锁定");waitFor("QA user");click("QA user");waitFor("解锁")
         assertEquals(1L,ui.activity.store.unlock(p).second.rows("accounts").single().getLong("uses"))
         type(0,p)
         ui.onNodeWithText("解锁").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
@@ -80,7 +80,7 @@ class FlowTest {
         for((label,mode) in listOf("浅色" to 1,"深色" to 2,"跟随系统" to 0)){
             click(label)
             ui.onNodeWithText(label).assertIsSelected()
-            assertEquals(mode,ui.activity.prefs.getInt("mode",-1))
+            assertEquals(mode,ui.activity.global.getInt("mode",-1))
         }
         ui.onNodeWithContentDescription("青绿").performScrollTo().performClick().assertIsSelected()
         ui.onNodeWithText("保险库").performClick()
@@ -173,14 +173,14 @@ class FlowTest {
         ui.onNodeWithText("合并恢复").performClick()
         ui.onNodeWithText("下一步").performClick()
         ui.onNodeWithText("确认合并").performClick()
-        waitFor("解锁")
+        waitFor("QA user");click("QA user");waitFor("解锁")
         assertEquals(5,ui.activity.store.unlock(p).second.rows("accounts").size)
         type(0,p)
         ui.onNodeWithText("解锁").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         waitFor("Added")
         try {
             ui.runOnIdle{ui.activity.setTimeout(false,1)}
-            waitFor("解锁")
+            waitFor("QA user");click("QA user");waitFor("解锁")
         } finally {
             ui.runOnIdle{
                 ui.activity.setTimeout(false,60)
@@ -189,20 +189,3 @@ class FlowTest {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

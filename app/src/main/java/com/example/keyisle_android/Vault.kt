@@ -67,27 +67,50 @@ fun parseVault(bytes:ByteArray):JSONObject {
     }
     return db
 }
-class Vault(dir:File) {
+class Vault(val dir:File) {
     private val file=AtomicFile(File(dir,"isle.bin"))
+    private val deviceAlias="isle.direct."+dir.name
+    private val directMagic="KID1".toByteArray()
+    fun direct()=exists() && file.openRead().use{it.readNBytes(4).contentEquals(directMagic)}
+    private fun keys()=java.security.KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
+    fun removeDeviceKey(){keys().deleteEntry(deviceAlias)}
+    private fun deviceHeader(key:ByteArray):ByteArray {
+        val gen=KeyGenerator.getInstance("AES","AndroidKeyStore")
+        gen.init(android.security.keystore.KeyGenParameterSpec.Builder(deviceAlias,
+            android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build())
+        val cipher=Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE,gen.generateKey())
+        return (directMagic+randomBytes(16)+cipher.iv+cipher.doFinal(key)).also{require(it.size==80)}
+    }
+    fun delete(){file.delete();check(!exists());runCatching{removeDeviceKey()}}
     fun exists()=file.baseFile.exists()
     private val magic="KIS1".toByteArray()
     fun unlock(p:String):Pair<ByteArray,JSONObject> {
         val raw=file.readFully()
+        if(raw.copyOf(4).contentEquals(directMagic)){
+            require(p.isEmpty())
+            val cipher=Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE,keys().getKey(deviceAlias,null),GCMParameterSpec(128,raw,20,12))
+            val key=cipher.doFinal(raw,32,48)
+            return key to read(key,raw)
+        }
         require(raw.copyOf(4).contentEquals(magic))
         val key=Crypto.unwrap(p,raw.copyOfRange(4,80))
         return key to read(key,raw)
     }
     fun read(key:ByteArray,raw:ByteArray=file.readFully())=parseVault(Crypto.open(key,raw.copyOfRange(80,raw.size)))
     @Synchronized fun save(key:ByteArray,db:JSONObject,newPassword:String?=null) {
-        val header=if(newPassword==null) file.readFully().copyOf(80) else magic+Crypto.wrap(newPassword,key)
+        val header=when(newPassword){
+            null->file.readFully().copyOf(80)
+            ""->{require(!direct());deviceHeader(key)}
+            else->magic+Crypto.wrap(newPassword,key)
+        }
         val bytes=header+Crypto.seal(key,db.toString().toByteArray())
         val out=file.startWrite()
         try { out.write(bytes);file.finishWrite(out) }
         catch(e:Exception){ file.failWrite(out);throw e }
         check(file.readFully().contentEquals(bytes))
+        if(!newPassword.isNullOrEmpty())runCatching{removeDeviceKey()}
     }
 }
-
-
-
-

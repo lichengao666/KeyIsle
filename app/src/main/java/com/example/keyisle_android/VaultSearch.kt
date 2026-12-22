@@ -2,7 +2,7 @@ package com.example.keyisle_android
 
 import org.json.JSONObject
 
-private val privateLabel=Regex("密码|口令|密钥|安全码|恢复码|验证码|备份码|私钥|password|passcode|passphrase|pwd|secret|token|cvv|cvc|\\bpin\\b",RegexOption.IGNORE_CASE)
+private val privateLabel=Regex("密码|口令|密钥|安全码|恢复码|验证码|备份码|私钥|security code|recovery code|backup code|password|passcode|passphrase|pwd|secret|token|cvv|cvc|\\bpin\\b",RegexOption.IGNORE_CASE)
 private val allowedTypes=setOf("普通文本","多行文本","手机号","邮箱","网址","日期")
 
 internal fun searchableField(type:String,label:String)=

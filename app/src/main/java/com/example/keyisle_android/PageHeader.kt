@@ -39,11 +39,11 @@ internal fun PageHeader(
         androidx.compose.ui.graphics.Color(0xffedf4ff) else androidx.compose.ui.graphics.Color(0xff152842)
     BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min=52.dp)){
         val scale=LocalDensity.current.fontScale
-        val side=if(main) 76.dp*scale else 36.dp+32.dp*scale
-        val stacked=maxWidth < side*2 + (title.length*22+8).dp*scale
+        val side=if(LocalEnglish.current)86.dp*scale else if(main) 76.dp*scale else 36.dp+32.dp*scale
+        val stacked=maxWidth < side*2 + (if(LocalEnglish.current)tr(title).length*12+8 else title.length*22+8).dp*scale
         val hideActions=main && tab==3
         @Composable fun heading(modifier:Modifier){
-            Text(title,modifier,textAlign=TextAlign.Center,color=ink,style=MaterialTheme.typography.titleLarge)
+            Text(tr(title),modifier,textAlign=TextAlign.Center,color=ink,style=MaterialTheme.typography.titleLarge)
         }
         @Composable fun actions(){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
@@ -51,16 +51,16 @@ internal fun PageHeader(
                     TextButton(back,contentPadding=PaddingValues(horizontal=4.dp),modifier=Modifier.heightIn(min=48.dp)){
                         Box(Modifier.rotate(180f)){Glyph(R.drawable.isle_next,18)}
                         Spacer(Modifier.width(2.dp))
-                        Text("返回")
+                        Text(tr("返回"))
                     }
                 }else if(tab==0){
-                    TextButton(batch,contentPadding=PaddingValues(horizontal=4.dp)){Text("批量添加")}
+                    TextButton(batch,contentPadding=PaddingValues(horizontal=4.dp)){Text(tr("批量添加"))}
                 }
                 Spacer(Modifier.weight(1f))
                 if(!hideActions)TextButton(lock,contentPadding=PaddingValues(horizontal=4.dp),modifier=Modifier.heightIn(min=48.dp)){
                     Glyph(R.drawable.isle_lock,16)
                     Spacer(Modifier.width(4.dp))
-                    Text("锁定")
+                    Text(tr("锁定"))
                 }
             }
         }
@@ -72,4 +72,3 @@ internal fun PageHeader(
         }
     }
 }
-

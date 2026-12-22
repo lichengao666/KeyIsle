@@ -23,7 +23,7 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
 
 @Composable fun value(a:MainActivity,label:String,s:String,secret:Boolean){
     panel{
-        Text(label,color=MaterialTheme.colorScheme.primary)
+        Text(tr(label),color=MaterialTheme.colorScheme.primary)
         if(secret)SecretLine(s) else Text(s)
         action("复制"){a.copySecret(s)}
     }
@@ -34,14 +34,14 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
     var exclude by remember{mutableStateOf(true)}
     var result by remember(length,flags,exclude){mutableStateOf("")}
     panel{
-        Text("密码生成器 · $length 位",fontWeight=FontWeight.Bold)
+        Text(if(LocalEnglish.current)"Password generator · $length" else "密码生成器 · $length 位",fontWeight=FontWeight.Bold)
         Slider(length.toFloat(),{length=it.toInt()},valueRange=4f..64f)
         chips{
-            listOf("大写","小写","数字","符号").forEachIndexed{i,s->pill(s,flags[i]){flags=flags.mapIndexed{j,b->if(i==j)!b else b}}}
-            pill("排除易混淆字符",exclude){exclude=!exclude}
+            listOf("大写","小写","数字","符号").forEachIndexed{i,s->pill(tr(s),flags[i]){flags=flags.mapIndexed{j,b->if(i==j)!b else b}}}
+            pill(tr("排除易混淆字符"),exclude){exclude=!exclude}
         }
-        if(flags.none{it})Text("至少选择一类字符")
-        else Button({result=generate(length,flags,exclude)}){Text("生成密码")}
+        if(flags.none{it})Text(tr("至少选择一类字符"))
+        else Button({result=generate(length,flags,exclude)}){Text(tr("生成密码"))}
         if(result.isNotEmpty()){
             key(result){value(a,"生成结果",result,true)}
             if(fill!=null)action("填入密码"){fill(result)}
@@ -68,7 +68,11 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
             if(user.isNotEmpty())add("账号")
             if(pass.isNotEmpty())add("密码")
             if(note.isNotEmpty())add("备注")
-            fields.filter{it.str("value").isNotEmpty()}.forEach{add(it.str("name"))}
+            fields.filter{it.str("value").isNotEmpty()}.forEach{field->
+                val label=field.str("name")
+                add(label)
+                listOf("安全码","备用邮箱","绑定手机","恢复码").find{translate(it,true)==label}?.let{add(it)}
+            }
         }
         SmartPaste(a,occupied){values->
             values.forEach{(label,v)->
@@ -84,8 +88,8 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
                             "绑定手机"->"手机号"
                             else->"邮箱"
                         }
-                        val i=fields.indexOfFirst{it.str("name")==label}
-                        val field=if(i<0)JSONObject().put("key",uid()).put("name",label) else fields[i].copyJson()
+                        val i=fields.indexOfFirst{it.str("name")==label || it.str("name")==translate(label,true)}
+                        val field=if(i<0)JSONObject().put("key",uid()).put("name",translate(label,a.english)) else fields[i].copyJson()
                         field.put("value",v).put("type",type)
                         if(i<0)fields.add(field) else fields[i]=field
                     }
@@ -93,11 +97,11 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
             }
         }
     }
-    if(!x.has("id")&&fields.isEmpty())chips{templates.forEach{t->pill("套用 "+t.str("name")){
+    if(!x.has("id")&&fields.isEmpty())chips{templates.forEach{t->pill((if(LocalEnglish.current)"Apply " else "套用 ")+t.str("name")){
         ids=t.ids();fields.addAll(t.rows("fields").map{it.copyJson().put("key",it.optString("key",uid()))})
     }}}
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-        Text("置顶此条目",Modifier.weight(1f))
+        Text(tr("置顶此条目"),Modifier.weight(1f))
         Switch(pinned,{pinned=it})
     }
     input("名称 *",name){name=it}
@@ -116,7 +120,7 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
         }
     }}
     input("备注",note,multi=true){note=it}
-    Text("自定义字段",fontWeight=FontWeight.Bold)
+    Text(tr("自定义字段"),fontWeight=FontWeight.Bold)
     fields.forEachIndexed{i,f->key(f.str("key")){
         fun change(k:String,v:String){fields[i]=f.copyJson().put(k,v)}
         fun move(j:Int){if(j in fields.indices)fields.add(j,fields.removeAt(i))}
@@ -125,15 +129,15 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
             Box(Modifier.fillMaxWidth().onSizeChanged{height=it.height}.pointerInput(i){
                 var dy=0f
                 detectDragGesturesAfterLongPress(onDragStart={dy=0f},onDragEnd={if(kotlin.math.abs(dy)>height)move((i+if(dy>0)1 else -1).coerceIn(fields.indices))}){c,d->c.consume();dy+=d.y}
-            }){Text("☰  长按拖动排序",Modifier.padding(10.dp))}
+            }){Text(tr("☰  长按拖动排序"),Modifier.padding(10.dp))}
             input("字段名称",f.str("name")){change("name",it)}
-            chips{kinds.forEach{s->pill(s,s==f.str("type")){change("type",s)}}}
+            chips{kinds.forEach{s->pill(tr(s),s==f.str("type")){change("type",s)}}}
             input("内容",f.str("value"),f.str("type").startsWith("保密"),f.str("type").contains("多行")){change("value",it)}
             chips{if(existing)action("复制"){a.copySecret(f.str("value"))};if(i>0)action("上移"){move(i-1)};if(i<fields.lastIndex)action("下移"){move(i+1)};action("删除"){fields.removeAt(i)}}
         }
     }}
-    chips{listOf("安全码","备用邮箱","绑定手机","恢复码","自定义").forEachIndexed{i,s->action("＋$s"){
-        fields.add(JSONObject().put("key",uid()).put("name",if(i==4)"" else s).put("type",kinds[listOf(1,5,4,3,0)[i]]))
+    chips{listOf("安全码","备用邮箱","绑定手机","恢复码","自定义").forEachIndexed{i,s->action("＋"+tr(s)){
+        fields.add(JSONObject().put("key",uid()).put("name",if(i==4)"" else translate(s,a.english)).put("type",kinds[listOf(1,5,4,3,0)[i]]))
     }}}
     if(existing){
         chips{
@@ -151,7 +155,7 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
                 .put("pinned",pinned).put("newEntry",x.optBoolean("newEntry",!x.has("id")))
                 .put("created",x.optLong("created",now)).put("updated",now))
         }
-    },Modifier.fillMaxWidth(),enabled=!a.busy){Text(if(existing)"更新账号" else "保存账号")}
+    },Modifier.fillMaxWidth(),enabled=!a.busy){Text(tr(if(existing)"更新账号" else "保存账号"))}
 }
 
 
@@ -164,17 +168,17 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
     val focus=androidx.compose.ui.platform.LocalFocusManager.current
     Surface(shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.primary.copy(.08f)){
         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("智能粘贴",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+            Text(tr("智能粘贴"),fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
             OutlinedTextField(
                 value=raw,onValueChange={raw=it;error=null},
                 modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=7,
-                placeholder={Text("粘贴一条账号信息，可直接修改\n支持分行、标签或 ---- 分隔",style=MaterialTheme.typography.bodyMedium)},
+                placeholder={Text(tr("粘贴一条账号信息，可直接修改\n支持分行、标签或 ---- 分隔"),style=MaterialTheme.typography.bodyMedium)},
                 shape=RoundedCornerShape(14.dp),isError=error!=null,
                 keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false,keyboardType=KeyboardType.Password),
                 visualTransformation=if(visible)VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon=if(raw.isEmpty())null else {{EyeButton(visible){visible=!visible}}}
             )
-            error?.let{Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)}
+            error?.let{Text(tr(it),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)}
             FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 if(raw.isEmpty())OutlinedButton({
                     val text=runCatching{
@@ -183,13 +187,13 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
                     }.getOrNull()
                     if(text.isNullOrBlank())error="剪贴板没有文本，可直接输入"
                     else {raw=text;visible=true;error=null}
-                }){Text("粘贴")}
-                else TextButton({raw="";error=null;visible=true}){Text("清空")}
+                }){Text(tr("粘贴"))}
+                else TextButton({raw="";error=null;visible=true}){Text(tr("清空"))}
                 Button({
                     focus.clearFocus()
                     try { preview=PasteParser.parse(raw);error=null }
                     catch(e:IllegalArgumentException){error=e.message?:"无法识别，请检查格式"}
-                },enabled=raw.isNotBlank()){Text("识别")}
+                },enabled=raw.isNotBlank()){Text(tr("识别"))}
             }
         }
     }
@@ -199,26 +203,20 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
         result.values.keys.forEach{put(it,it !in occupied && it !in result.uncertain)}
     }}
     val chosen=edits.filter{(k,v)->checked[k]==true && k !in occupied && v.isNotEmpty()}
-    AlertDialog({preview=null},title={Text("核对识别结果")},text={
+    AlertDialog({preview=null},title={Text(tr("核对识别结果"))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("已识别 ${edits.size} 项，请核对后填入。已有内容会保留。",fontSize=14.sp)
+            Text(if(LocalEnglish.current)"Review ${edits.size} fields. Existing values will be kept." else "已识别 ${edits.size} 项，请核对后填入。已有内容会保留。",fontSize=14.sp)
             result.values.keys.forEach{k->
                 val blocked=k in occupied
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(checked[k]==true,{checked[k]=it},enabled=!blocked)
-                    if(blocked)Text("$k · 已有内容，跳过")
-                    else input(if(k in result.uncertain)"$k · 待确认" else k,edits.getValue(k),
+                    if(blocked)Text(if(LocalEnglish.current)tr(k)+" · Already filled" else "$k · 已有内容，跳过")
+                    else input(if(k in result.uncertain)(if(LocalEnglish.current)tr(k)+" · Review" else "$k · 待确认") else k,edits.getValue(k),
                         k in listOf("密码","安全码","恢复码") || k in result.uncertain,
                         k=="恢复码" || k=="备注"){edits[k]=it}
                 }
             }
         }
-    },confirmButton={TextButton({applyValues(chosen);raw="";error=null;preview=null},enabled=chosen.isNotEmpty()){Text("确认填入")}},
-        dismissButton={TextButton({preview=null}){Text("返回修改")}})
+    },confirmButton={TextButton({applyValues(chosen);raw="";error=null;preview=null},enabled=chosen.isNotEmpty()){Text(tr("确认填入"))}},
+        dismissButton={TextButton({preview=null}){Text(tr("返回修改"))}})
 }
-
-
-
-
-
-

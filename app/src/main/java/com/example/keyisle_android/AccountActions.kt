@@ -27,7 +27,7 @@ internal val LocalMaskEpoch=compositionLocalOf{0}
 @Composable internal fun EyeButton(visible:Boolean,toggle:()->Unit){
     IconButton(toggle){
         Icon(painterResource(if(visible) R.drawable.isle_eye_open else R.drawable.isle_eye_closed),
-            if(visible)"隐藏密码" else "显示密码",
+            tr(if(visible)"隐藏密码" else "显示密码"),
             tint=if(visible)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -56,7 +56,7 @@ internal val LocalMaskEpoch=compositionLocalOf{0}
                 press=awaitFirstDown(requireUnconsumed=false,pass=PointerEventPass.Initial).position.round()
             }
         }
-        .combinedClickable(onClickLabel="编辑账号",onLongClickLabel="更多操作",onLongClick={menu(press)},onClick=open)
+        .combinedClickable(onClickLabel=tr("编辑账号"),onLongClickLabel=tr("更多操作"),onLongClick={menu(press)},onClick=open)
         .padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)
 }
 
@@ -72,7 +72,7 @@ internal val LocalMaskEpoch=compositionLocalOf{0}
         ){
             @Composable fun option(label:String,action:()->Unit){
                 DropdownMenuItem(
-                    text={Text(label,fontSize=15.sp,color=if(label=="删除")MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)},
+                    text={Text(tr(label),fontSize=15.sp,color=if(label=="删除")MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)},
                     onClick={dismiss();action()},
                     contentPadding=PaddingValues(horizontal=20.dp)
                 )
@@ -87,4 +87,3 @@ internal val LocalMaskEpoch=compositionLocalOf{0}
         }
     }
 }
-

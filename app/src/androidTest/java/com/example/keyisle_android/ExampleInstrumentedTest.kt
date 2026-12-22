@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.example.keyisle_android", appContext.packageName.removeSuffix(".qa"))
+        assertEquals("com.example.keyisle_android", appContext.packageName.removeSuffix(".profiles.qa").removeSuffix(".qa"))
     }
 }

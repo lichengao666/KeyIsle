@@ -4,6 +4,15 @@
 
 [下载 Android 测试版 / Download beta](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.0-beta.1) · [English](#english) · Android 13+ · Kotlin / Jetpack Compose
 
+## 界面预览 · Screenshots
+
+新版界面预览，使用虚构数据，已发布的 Beta 1 外观略有不同。  
+Preview of the upcoming design with sample data. The Beta 1 release looks slightly different.
+
+| 创建保险库 · Welcome | 保险库 · Vault | 智能分类 · Groups | 深色模式 · Dark mode |
+|:---:|:---:|:---:|:---:|
+| ![创建保险库](docs/screenshots/welcome.png) | ![保险库](docs/screenshots/vault.png) | ![智能分类](docs/screenshots/tags.png) | ![深色设置](docs/screenshots/settings.png) |
+
 ## 中文介绍
 
 密屿是一款个人使用的离线密码管理器。你可以只填名称和密码，也可以为同一平台保存多个账号，再按需要添加邮箱、手机号、恢复码或自定义字段。应用无需注册，不申请联网权限，界面为简体中文。

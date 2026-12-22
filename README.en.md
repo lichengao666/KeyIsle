@@ -60,6 +60,21 @@ On Windows use gradlew.bat. Supply your own release signing key. Only run UI tes
 
 [![Star History](https://api.star-history.com/svg?repos=lichengao666/KeyIsle&type=Date)](https://www.star-history.com/#lichengao666/KeyIsle&Date)
 
+## ☕ Support the developer
+
+I’m glad you found KeyIsle. Your support makes this little island warmer. ❤️
+
+<details>
+<summary>Show WeChat appreciation code</summary>
+
+<p align="center">
+  <img src="docs/wechat-support.png" width="244" alt="WeChat appreciation code for the developer of KeyIsle">
+</p>
+
+Tips are entirely optional. Thanks for using KeyIsle!
+
+</details>
+
 ## License
 
 Original KeyIsle code and documentation are licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Except for Anthropic and other parties excluded by the license, users may use, modify, distribute and sell the work subject to its terms. Retain the copyright notice and full license when redistributing. The exclusion makes this project source-available under a license that does not meet section 5 of the [Open Source Definition](https://opensource.org/osd). Third-party components retain their own licenses.

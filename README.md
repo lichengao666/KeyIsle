@@ -60,6 +60,21 @@ Windows 用户请使用 gradlew.bat。发布签名需自行配置。仅在空白
 
 [![Star History](https://api.star-history.com/svg?repos=lichengao666/KeyIsle&type=Date)](https://www.star-history.com/#lichengao666/KeyIsle&Date)
 
+## ☕ 支持作者
+
+感谢与你相遇，你的支持让密屿更温暖。❤️
+
+<details>
+<summary>微信赞赏 · 点击展开</summary>
+
+<p align="center">
+  <img src="docs/wechat-support.png" width="244" alt="密屿作者的微信赞赏码">
+</p>
+
+赞赏完全自愿。谢谢你使用密屿！
+
+</details>
+
 ## 许可证
 
 密屿的原创代码与文档采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。除协议列明的 Anthropic 及相关排除对象外，使用者可依照许可条款使用、修改、分发和销售本项目。分发时请保留版权声明和完整许可文本。由于对特定主体有限制，本项目属于源码可用项目，不符合 [OSI 开源定义](https://opensource.org/osd)第 5 条。第三方组件仍适用各自的许可证。

@@ -4,7 +4,7 @@
 
 **你的密码，你的孤岛。**
 
-[下载 APK · 1.0.1](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.1/KeyIsle-1.0.1.apk) · [更新日志](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.1) · Android 13+ · [MITNC-1.0](LICENSE)
+[下载 APK · 1.0.2](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.2/KeyIsle-1.0.2.apk) · [更新日志](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.2) · Android 13+ · [MITNC-1.0](LICENSE)
 
 | 创建保险库 | 保险库 | 智能分类 | 深色模式 |
 |:---:|:---:|:---:|:---:|

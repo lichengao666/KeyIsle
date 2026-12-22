@@ -4,7 +4,7 @@
 
 **An offline password manager for Android.**
 
-[Download APK · 1.0.1](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.1/KeyIsle-1.0.1.apk) · [Release notes](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.1) · Android 13+ · [MITNC-1.0](LICENSE)
+[Download APK · 1.0.2](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.2/KeyIsle-1.0.2.apk) · [Release notes](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.2) · Android 13+ · [MITNC-1.0](LICENSE)
 
 | Welcome | Vault | Groups | Dark mode |
 |:---:|:---:|:---:|:---:|

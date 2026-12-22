@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.keyisle_android"
         minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -25,8 +25,8 @@ android {
         }
         release {
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
+                // Scoped R8 optimization caused IllegalAccessError at AndroidX startup on Android 16.
             }
         }
     }

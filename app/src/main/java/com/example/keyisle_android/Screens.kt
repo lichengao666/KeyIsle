@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.*
@@ -89,6 +92,8 @@ fun JSONObject.ids():List<String> {
     var q by remember{mutableStateOf("")}
     var confirm by remember{mutableStateOf<Pair<String,()->Unit>?>(null)}
     var dirty by remember{mutableStateOf(false)}
+    val vaultScroll=rememberScrollState()
+    val expanded=remember{mutableStateMapOf<String,Boolean>()}
     fun go(s:String,row:JSONObject=JSONObject()){
         dirty=false
         if(s=="编辑账号" && row.has("id"))a.used(row)
@@ -109,6 +114,18 @@ fun JSONObject.ids():List<String> {
     val tags=db.rows("tags")
     val accounts=db.rows("accounts")
     val active=accounts.filter{it.optLong("deleted")==0L}
+    // Keep usage changes out of the current browsing order, including editor round trips.
+    val membership=remember(db){active.map{it.str("id") to it.optBoolean("pinned")}.toSet()}
+    val positions=remember(tab,a.orderRevision,membership){
+        val now=System.currentTimeMillis()
+        active.asReversed().sortedWith(compareBy(accountOrder){it.rank(now)})
+            .mapIndexed{i,row->row.str("id") to i}.toMap()
+    }
+    var previousCount by remember{mutableIntStateOf(membership.size)}
+    LaunchedEffect(membership.size){
+        if(membership.size>previousCount && screen.isEmpty() && tab==0)vaultScroll.scrollTo(0)
+        previousCount=membership.size
+    }
     val groups=remember(db){autoGroups(active.map{it.str("id") to it.str("name")})}
     val smart=groups.firstOrNull{filter=="auto:"+it.title}
     LaunchedEffect(filter,smart){if(filter.startsWith("auto:") && smart==null)filter=""}
@@ -125,7 +142,7 @@ fun JSONObject.ids():List<String> {
     }},floatingActionButton={if(main&&tab==0)FloatingActionButton({go("编辑账号")},containerColor=MaterialTheme.colorScheme.primary,contentColor=MaterialTheme.colorScheme.onPrimary){Text("＋",fontSize=28.sp)}}){pad->
         key(tab,screen){
         PageBody(a,main && tab==0,pad){
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        Column(Modifier.fillMaxSize().verticalScroll(if(main && tab==0)vaultScroll else rememberScrollState()).padding(horizontal=16.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
             when(if(main)pages[tab] else screen){
                 "保险库"->{
                     val index=remember(db){
@@ -133,17 +150,13 @@ fun JSONObject.ids():List<String> {
                         active.asReversed().map{searchEntry(it,tagNames)}
                     }
                     val terms=remember(q){q.trim().split(Regex("\\s+")).filter{it.isNotEmpty()}.distinct()}
-                    val matches=remember(index,terms,filter,a.usageRevision){
-                        val now=System.currentTimeMillis()
+                    val matches=remember(index,terms,filter,positions){
                         index.mapNotNull{entry->
                             val x=entry.row
                             if(smart!=null && x.str("id") !in smart.ids)null
                             else if(smart==null && filter!="" && !(filter=="star" && x.optBoolean("star")) && filter !in x.ids())null
                             else matchColumns(entry.columns,terms)?.let{entry.row to it}
-                        }.sortedWith { left,right ->
-                            val priority=accountOrder.compare(left.first.rank(now),right.first.rank(now))
-                            if(priority!=0)priority else left.second.first.compareTo(right.second.first)
-                        }
+                        }.sortedBy{positions.getValue(it.first.str("id"))}
                     }
                     val focus=androidx.compose.ui.platform.LocalFocusManager.current
                     var typing by remember{mutableStateOf(false)}
@@ -184,38 +197,67 @@ fun JSONObject.ids():List<String> {
                     }
                     val hits=matches.map{it.first}
                     if(hits.isEmpty())Text(tr(if(active.isEmpty())"点击右下角 ＋ 添加第一个账号" else "没有匹配的账号"))
-                    hits.forEach{x->key(x.str("id")){
-                        var menu by remember(LocalMaskEpoch.current){mutableStateOf<androidx.compose.ui.unit.IntOffset?>(null)}
-                        Box(Modifier.fillMaxWidth()){
-                        val open={go("编辑账号",x)}
-                        menu?.let{anchor->AccountActions(a,x,anchor,{menu=null},open,{
-                            save("accounts",x.copyJson().put("star",!x.optBoolean("star")))
-                        },{
-                            save("accounts",x.copyJson().put("pinned",!x.optBoolean("pinned")))
-                        },{
-                            confirm=(if(en)"Move "+x.str("name")+" to trash for 30 days?" else "将「"+x.str("name")+"」移入回收站？30 天后将清除。") to {
-                                save("accounts",x.copyJson().put("deleted",System.currentTimeMillis()))
+                    hits.groupBy{it.str("name").trim().lowercase()}.forEach{(name,items)->
+                        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,RoundedCornerShape(20.dp))){
+                            val grouped=items.size>1
+                            val openGroup=!grouped || terms.isNotEmpty() || expanded[name]==true
+                            if(grouped){
+                                Box(Modifier.clickable(enabled=terms.isEmpty()){expanded[name]=!openGroup}){
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,
+                                        horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                                        Box(Modifier.rotate(if(openGroup)90f else 0f)){Glyph(R.drawable.isle_next,16)}
+                                        Text(items.first().str("name"),Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+                                        if(items.any{it.optBoolean("pinned")})Text(if(en)"Pinned" else "置顶")
+                                        Text(if(en)"${items.size} entries" else "${items.size} 个账号",color=MaterialTheme.colorScheme.primary)
+                                    }
+                                }
                             }
-                        })
+                            if(openGroup)items.forEach{x->key(x.str("id")){
+                                    if(grouped)HorizontalDivider(Modifier.padding(horizontal=16.dp),color=MaterialTheme.colorScheme.outlineVariant)
+                                    var menu by remember(LocalMaskEpoch.current){mutableStateOf<androidx.compose.ui.unit.IntOffset?>(null)}
+                                    Box(Modifier.fillMaxWidth()){
+                                    val open={go("编辑账号",x)}
+                                    menu?.let{anchor->AccountActions(a,x,anchor,{menu=null},open,{
+                                        save("accounts",x.copyJson().put("star",!x.optBoolean("star")))
+                                    },{
+                                        save("accounts",x.copyJson().put("pinned",!x.optBoolean("pinned")))
+                                    },{
+                                        confirm=(if(en)"Move "+x.str("name")+" to trash for 30 days?" else "将「"+x.str("name")+"」移入回收站？30 天后将清除。") to {
+                                            save("accounts",x.copyJson().put("deleted",System.currentTimeMillis()))
+                                        }
+                                    })
+                                    }
+                                    @Composable fun FavoriteButton(){
+                                        val starred=x.optBoolean("star")
+                                        val label=tr(if(starred)"取消收藏" else "添加收藏")
+                                        IconButton({save("accounts",x.copyJson().put("star",!starred))},
+                                            cardActionSize.semantics{contentDescription=label},enabled=!a.busy){
+                                            Text(if(starred)"★" else "☆",color=Color(0xffbd8a19),fontSize=if(grouped)20.sp else 24.sp)
+                                        }
+                                    }
+                                    AccountPanel(open,{menu=it},grouped){
+                                    if(!grouped)Row(verticalAlignment=Alignment.CenterVertically){
+                                        Column(Modifier.weight(1f)){
+                                            if(x.optBoolean("pinned"))Text(if(en)"Pinned" else "置顶",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                                            Text(x.str("name"),fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+                                        }
+                                        FavoriteButton()
+                                    }
+                                    if(x.str("user").isNotBlank())Row(verticalAlignment=Alignment.CenterVertically){
+                                        Text(x.str("user"),Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                        CopyButton("复制账号"){a.copyAccountField(x,"user")}
+                                        if(grouped)FavoriteButton() else Spacer(Modifier.width(48.dp))
+                                    }
+                                    Row(verticalAlignment=Alignment.CenterVertically){
+                                        if(grouped && x.str("user").isBlank())FavoriteButton()
+                                        SecretLine(x.str("pass"),onCopy={a.copyAccountField(x,"pass")}){a.used(x)}
+                                    }
+                                    if(!grouped && x.ids().isNotEmpty())chips{tags.filter{it.str("id") in x.ids()}.forEach{t->pill(t.str("name"),false,t.tint()){filter=t.str("id")}}}
+                                    }
+                                    }
+                                }}
                         }
-                        AccountPanel(open,{menu=it}){
-                        Row(verticalAlignment=Alignment.CenterVertically){
-                            Column(Modifier.weight(1f)){
-                                if(x.optBoolean("pinned"))Text(if(en)"Pinned" else "置顶",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-                                Text(x.str("name"),fontSize=18.sp,fontWeight=FontWeight.SemiBold)
-                            }
-                            IconButton({save("accounts",x.copyJson().put("star",!x.optBoolean("star")))},cardActionSize){Text(if(x.optBoolean("star"))"★" else "☆",color=Color(0xffbd8a19),fontSize=24.sp)}
-                        }
-                        if(x.str("user").isNotBlank())Row(verticalAlignment=Alignment.CenterVertically){
-                            Text(x.str("user"),Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                            CopyButton("复制账号"){a.copyAccountField(x,"user")}
-                            Spacer(Modifier.width(48.dp))
-                        }
-                        SecretLine(x.str("pass"),onCopy={a.copyAccountField(x,"pass")}){a.used(x)}
-                        if(x.ids().isNotEmpty())chips{tags.filter{it.str("id") in x.ids()}.forEach{t->pill(t.str("name"),false,t.tint()){filter=t.str("id")}}}
-                        }
-                        }
-                    }}
+                    }
                 }
                 "批量添加"->Batch(a,db){tab=0;q="";filter="";go("")}
                 "编辑账号"->Editor(a,selected,tags,templates,{dirty=it},{x->
@@ -224,7 +266,7 @@ fun JSONObject.ids():List<String> {
                     confirm="移入回收站？未保存的修改将丢失，30 天后将清除。" to {
                         save("accounts",selected.copyJson().put("deleted",System.currentTimeMillis()))
                     }
-                }){x->a.save(db.copyJson().apply{updateRow("accounts",x)}){tab=0;q="";filter="";go("")}}
+                }){x->a.save(db.copyJson().apply{updateRow("accounts",x)}){if(!selected.has("id")){tab=0;q="";filter="";expanded[x.str("name").trim().lowercase()]=true};go("")}}
                 "编辑标签","模板名称"->{
                     val tag=screen=="编辑标签"
                     val table=if(tag)"tags" else "templates"

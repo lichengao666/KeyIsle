@@ -129,7 +129,7 @@ import androidx.compose.foundation.selection.selectableGroup
             }
         }
     }
-    Text(tr("密屿  ·  V1.0.4"),Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+    Text(tr("密屿  ·  V1.0.5"),Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center,
         color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=13.sp)
     if(dialog.endsWith("自动锁定")){
         val background=dialog=="后台自动锁定"

@@ -55,7 +55,7 @@ internal val cardActionSize = Modifier.size(width=48.dp,height=26.dp)
     }
 }
 
-@Composable internal fun AccountPanel(open:()->Unit,menu:(IntOffset)->Unit,content:@Composable ColumnScope.()->Unit){
+@Composable internal fun AccountPanel(open:()->Unit,menu:(IntOffset)->Unit,grouped:Boolean=false,content:@Composable ColumnScope.()->Unit){
     var press by remember{mutableStateOf(IntOffset.Zero)}
     val shape=RoundedCornerShape(22.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surface)
@@ -66,7 +66,7 @@ internal val cardActionSize = Modifier.size(width=48.dp,height=26.dp)
             }
         }
         .combinedClickable(onClickLabel=tr("编辑账号"),onLongClickLabel=tr("更多操作"),onLongClick={menu(press)},onClick=open)
-        .padding(start=16.dp,end=6.dp,top=6.dp,bottom=4.dp),content=content)
+        .padding(start=if(grouped)32.dp else 16.dp,end=6.dp,top=6.dp,bottom=4.dp),content=content)
 }
 
 @Composable internal fun AccountActions(a:MainActivity,item:JSONObject,anchor:IntOffset,dismiss:()->Unit,

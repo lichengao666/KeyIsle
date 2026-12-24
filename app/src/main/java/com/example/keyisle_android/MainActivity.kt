@@ -111,10 +111,10 @@ class MainActivity:ComponentActivity() {
         refreshingVault=true
         work(if(english)"Could not refresh the vault" else "刷新失败，已保留当前列表",{
             try{target.read(sessionKey)}finally{sessionKey.fill(0)}
-        }){db=it}
+        }){db=it;orderRevision++}
     }
 
-    var usageRevision by mutableLongStateOf(0L)
+    var orderRevision by mutableLongStateOf(0L)
         private set
 
     fun used(item:JSONObject){
@@ -123,7 +123,6 @@ class MainActivity:ComponentActivity() {
         val data=db ?: return
         val row=data.rows("accounts").firstOrNull{it.str("id")==id} ?: return
         row.put("uses",row.optLong("uses")+1).put("lastUsed",System.currentTimeMillis()).put("newEntry",false)
-        usageRevision++
         val store=this.store
         val snapshot=data.copyJson()
         val k=key.clone()

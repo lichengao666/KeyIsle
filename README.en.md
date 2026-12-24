@@ -4,23 +4,29 @@
 
 **An offline password manager for Android.**
 
-[Download APK · 1.0.4](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.4/KeyIsle-1.0.4.apk) · [Release notes](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.4) · Android 13+ · [MITNC-1.0](LICENSE)
+[Download APK · 1.0.5](https://github.com/lichengao666/KeyIsle/releases/download/v1.0.5/KeyIsle-1.0.5.apk) · [Release notes](https://github.com/lichengao666/KeyIsle/releases/tag/v1.0.5) · Android 13+ · [MITNC-1.0](LICENSE)
 
 KeyIsle keeps up to **five separate local vaults** on one Android device. Give each user a name and avatar color, then choose a master password or one-tap access. All parsing and storage stay on the device. No registration or Internet permission is required.
 
-| Choose a user | Personal vault | Smart groups | Security in dark mode |
+| Choose a user | Personal vault | Expanded group | Security in dark mode |
 |:---:|:---:|:---:|:---:|
-| ![Choose a user](docs/screenshots/en-welcome.png) | ![Personal vault](docs/screenshots/en-vault.png) | ![Smart groups](docs/screenshots/en-tags.png) | ![Security in dark mode](docs/screenshots/en-settings.png) |
+| ![Choose a user](docs/screenshots/en-welcome.png) | ![Personal vault](docs/screenshots/en-vault.png) | ![Expanded group](docs/screenshots/en-tags.png) | ![Security in dark mode](docs/screenshots/en-settings.png) |
 
-Version 1.0.4 · English interface · Fictional data only.
+Version 1.0.5 · English interface · Fictional data only.
 
 **KeyIsle has not undergone an independent security audit. Use sample data only. Keep real passwords, banking PINs and recovery codes out of this build.**
 
-### New in 1.0.4
+### New in 1.0.5
+
+- **Keep your place.** Opening an entry, revealing a password or copying credentials still counts toward usage. Pull down to refresh or return to the vault to update the order.
+- **Group entries by name.** Tap a group to expand or collapse it. Favorite, copy, reveal passwords and edit individual entries independently. Search shows matching entries automatically.
+- **Resume browsing.** Returning from an existing entry preserves your search and filters.
+
+### Vault features
 
 - **Compact vault cards.** Tap a card to edit it, or copy the login or password directly from its row. Navigation stays visible as you scroll.
 - **Smart groups beside Favorites.** Swipe sideways to browse groups by entry count. Tap a group twice to select it and then clear the filter. Numeric names no longer create groups. Manage existing platforms and categories as multi-select tags in Tools → Custom tags.
-- **Live ordering.** Pinned entries come first. New entries get priority until first use or 24 hours, whichever comes first. Opening an entry, revealing its password or copying a login or password updates usage counts. Pull down to reload the active local vault.
+- **Sort priorities.** Pinned entries come first. New entries get priority until first use or 24 hours, whichever comes first. Opening an entry, revealing its password or copying a login or password updates usage counts. Pull down to reload the active local vault.
 - **Improved editing.** Smart paste accepts Chinese input. Custom field names and values wrap across lines. Tap Done to collapse the controls, then save the entry.
 
 ### Users and security

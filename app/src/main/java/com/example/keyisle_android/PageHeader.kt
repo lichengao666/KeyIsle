@@ -41,7 +41,7 @@ internal fun PageHeader(
         val scale=LocalDensity.current.fontScale
         val side=if(LocalEnglish.current)86.dp*scale else if(main) 76.dp*scale else 36.dp+32.dp*scale
         val stacked=maxWidth < side*2 + (if(LocalEnglish.current)tr(title).length*12+8 else title.length*22+8).dp*scale
-        val hideActions=main && tab==3
+        val hideActions=main && pages[tab]=="设置"
         @Composable fun heading(modifier:Modifier){
             Text(tr(title),modifier,textAlign=TextAlign.Center,color=ink,style=MaterialTheme.typography.titleLarge)
         }

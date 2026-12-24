@@ -8,7 +8,7 @@ import org.junit.Assert.*
 
 class ProfilesTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
-    private fun click(s:String)=ui.onNodeWithText(s).performScrollTo().performClick()
+    private fun click(s:String)=ui.onNodeWithText(s).apply{if(!isDisplayed())performScrollTo()}.performClick()
     private fun waitFor(s:String)=ui.waitUntil(30000){ui.onAllNodesWithText(s).fetchSemanticsNodes().isNotEmpty()}
     private fun type(i:Int,s:String)=ui.onAllNodes(hasSetTextAction())[i].performScrollTo().performTextReplacement(s)
     @Test fun upgradeAndSwitch(){

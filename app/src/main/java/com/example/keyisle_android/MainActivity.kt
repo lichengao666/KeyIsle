@@ -101,12 +101,29 @@ class MainActivity:ComponentActivity() {
     // Serialize usage snapshots with edits, password changes and subsequent unlocks.
     private val vaultIO=Dispatchers.IO.limitedParallelism(1)
     private val deferredUses=mutableListOf<String>()
+    var refreshingVault by mutableStateOf(false)
+        private set
+
+    fun reloadVault(){
+        if(busy || db==null)return
+        val target=store
+        val sessionKey=key.clone()
+        refreshingVault=true
+        work(if(english)"Could not refresh the vault" else "刷新失败，已保留当前列表",{
+            try{target.read(sessionKey)}finally{sessionKey.fill(0)}
+        }){db=it}
+    }
+
+    var usageRevision by mutableLongStateOf(0L)
+        private set
+
     fun used(item:JSONObject){
         val id=item.str("id")
         if(busy){deferredUses.add(id);return}
         val data=db ?: return
         val row=data.rows("accounts").firstOrNull{it.str("id")==id} ?: return
         row.put("uses",row.optLong("uses")+1).put("lastUsed",System.currentTimeMillis()).put("newEntry",false)
+        usageRevision++
         val store=this.store
         val snapshot=data.copyJson()
         val k=key.clone()
@@ -223,6 +240,7 @@ class MainActivity:ComponentActivity() {
                 if(start==generation)done(result) else refresh()
             }catch(e:Exception){if(creating){lock();refresh()};message(error)}
             finally {
+                refreshingVault=false
                 busy=false
                 val waiting=deferredUses.toList()
                 deferredUses.clear()

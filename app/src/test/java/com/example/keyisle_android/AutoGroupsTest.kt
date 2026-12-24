@@ -14,6 +14,11 @@ class AutoGroupsTest {
         assertEquals(setOf("d","e"),groups["银行"])
         assertEquals(setOf("f","g","i"),groups["Google"])
     }
+    @Test fun skipNumbersAndSortBySize(){
+        val groups=autoGroups(listOf("a" to "000","b" to "７８９","c" to "微信","d" to "QQ","e" to "工作QQ"))
+        assertEquals(listOf("QQ","微信"),groups.map{it.title})
+        assertEquals(listOf(2,1),groups.map{it.ids.size})
+    }
     @Test fun fallback(){
         val group=autoGroups(listOf("a" to "校园网-1","b" to "校园网（备用）")).single()
         assertEquals("校园网",group.title)

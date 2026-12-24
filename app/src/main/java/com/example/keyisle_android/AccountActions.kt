@@ -24,15 +24,23 @@ import org.json.JSONObject
 // Independent of the vault timeout, including when background locking is disabled.
 internal val LocalMaskEpoch=compositionLocalOf{0}
 
-@Composable internal fun EyeButton(visible:Boolean,toggle:()->Unit){
-    IconButton(toggle){
+internal val cardActionSize = Modifier.size(width=48.dp,height=26.dp)
+
+@Composable internal fun EyeButton(visible:Boolean,modifier:Modifier=Modifier,toggle:()->Unit){
+    IconButton(toggle,modifier){
         Icon(painterResource(if(visible) R.drawable.isle_eye_open else R.drawable.isle_eye_closed),
             tr(if(visible)"隐藏密码" else "显示密码"),
             tint=if(visible)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-@Composable internal fun SecretLine(secret:String,onReveal:()->Unit={}){
+@Composable internal fun CopyButton(label:String,copy:()->Unit){
+    IconButton(copy,cardActionSize){
+        Icon(painterResource(R.drawable.isle_copy),tr(label),tint=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable internal fun SecretLine(secret:String,onCopy:(()->Unit)?=null,onReveal:()->Unit={}){
     var visible by remember(LocalMaskEpoch.current,secret){mutableStateOf(false)}
     LaunchedEffect(visible,secret){
         if(visible){ delay(10000);visible=false }
@@ -42,7 +50,8 @@ internal val LocalMaskEpoch=compositionLocalOf{0}
             color=MaterialTheme.colorScheme.onSurface,
             fontFamily=if(visible)FontFamily.Monospace else FontFamily.SansSerif,
             letterSpacing=if(visible)0.sp else 2.sp)
-        EyeButton(visible){visible=!visible;if(visible)onReveal()}
+        if(onCopy!=null)CopyButton("复制密码",onCopy)
+        EyeButton(visible,if(onCopy!=null)cardActionSize else Modifier){visible=!visible;if(visible)onReveal()}
     }
 }
 
@@ -57,7 +66,7 @@ internal val LocalMaskEpoch=compositionLocalOf{0}
             }
         }
         .combinedClickable(onClickLabel=tr("编辑账号"),onLongClickLabel=tr("更多操作"),onLongClick={menu(press)},onClick=open)
-        .padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)
+        .padding(start=16.dp,end=6.dp,top=6.dp,bottom=4.dp),content=content)
 }
 
 @Composable internal fun AccountActions(a:MainActivity,item:JSONObject,anchor:IntOffset,dismiss:()->Unit,

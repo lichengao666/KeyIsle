@@ -12,7 +12,8 @@ internal val accountOrder=compareByDescending<AccountRank>{it.pinned}
     .thenByDescending{it.lastUsed}
     .thenByDescending{it.created}
 
-internal fun JSONObject.rank()=AccountRank(
-    optBoolean("pinned"),optBoolean("newEntry"),optLong("uses"),optLong("lastUsed"),optLong("created")
+internal fun JSONObject.rank(now:Long)=AccountRank(
+    optBoolean("pinned"),optBoolean("newEntry") && now-optLong("created") in 0L until 86_400_000L,
+    optLong("uses"),optLong("lastUsed"),optLong("created")
 )
 

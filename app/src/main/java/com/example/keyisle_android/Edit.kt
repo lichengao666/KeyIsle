@@ -57,6 +57,7 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
     var ids by remember{mutableStateOf(x.ids())}
     val fields=remember{mutableStateListOf<JSONObject>().apply{addAll(x.rows("fields").map{it.copyJson().put("key",it.optString("key",uid()))})}}
     val existing=x.has("id")
+    val savedKeys=remember{if(existing)fields.map{it.str("key")}.toSet() else emptySet()}
     val initialFields=remember{JSONArray(fields).toString()}
     val dirty=name!=x.str("name") || user!=x.str("user") || pass!=x.str("pass") || note!=x.str("note") ||
         pinned!=x.optBoolean("pinned") || ids!=x.ids() || JSONArray(fields).toString()!=initialFields
@@ -116,7 +117,7 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
     chips{tags.forEach{t->
         val id=t.str("id")
         pill(t.str("name"),id in ids,t.tint()){
-            ids=if(id in ids)ids-id else if(t.str("kind")=="平台")ids.filterNot{v->tags.any{it.str("id")==v&&it.str("kind")=="平台"}}+id else ids+id
+            ids=if(id in ids)ids-id else ids+id
         }
     }}
     input("备注",note,multi=true){note=it}
@@ -124,16 +125,32 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
     fields.forEachIndexed{i,f->key(f.str("key")){
         fun change(k:String,v:String){fields[i]=f.copyJson().put(k,v)}
         fun move(j:Int){if(j in fields.indices)fields.add(j,fields.removeAt(i))}
+        var editing by remember{mutableStateOf(f.str("key") !in savedKeys)}
+        val secret=f.str("type").startsWith("保密")
         panel{
+            if(!editing){
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Text(f.str("name"),Modifier.weight(1f),style=MaterialTheme.typography.titleSmall,
+                        color=MaterialTheme.colorScheme.primary)
+                    if(f.str("value").isNotEmpty())TextButton({a.copySecret(f.str("value"))}){Text(tr("复制"))}
+                    TextButton({editing=true}){Text(tr("编辑"))}
+                }
+                if(f.str("value").isNotEmpty()){
+                    if(secret)SecretLine(f.str("value")) else Text(f.str("value"),Modifier.fillMaxWidth())
+                }
+                return@panel
+            }
             var height by remember{mutableIntStateOf(200)}
-            Box(Modifier.fillMaxWidth().onSizeChanged{height=it.height}.pointerInput(i){
+            if(fields.size>1)Box(Modifier.fillMaxWidth().onSizeChanged{height=it.height}.pointerInput(i){
                 var dy=0f
                 detectDragGesturesAfterLongPress(onDragStart={dy=0f},onDragEnd={if(kotlin.math.abs(dy)>height)move((i+if(dy>0)1 else -1).coerceIn(fields.indices))}){c,d->c.consume();dy+=d.y}
             }){Text(tr("☰  长按拖动排序"),Modifier.padding(10.dp))}
-            input("字段名称",f.str("name")){change("name",it)}
+            input("字段名称",f.str("name"),grow=true){change("name",it)}
             chips{kinds.forEach{s->pill(tr(s),s==f.str("type")){change("type",s)}}}
-            input("内容",f.str("value"),f.str("type").startsWith("保密"),f.str("type").contains("多行")){change("value",it)}
-            chips{if(existing)action("复制"){a.copySecret(f.str("value"))};if(i>0)action("上移"){move(i-1)};if(i<fields.lastIndex)action("下移"){move(i+1)};action("删除"){fields.removeAt(i)}}
+            input("内容",f.str("value"),secret,grow=true){change("value",it)}
+            chips{if(existing)action("复制"){a.copySecret(f.str("value"))};if(i>0)action("上移"){move(i-1)};if(i<fields.lastIndex)action("下移"){move(i+1)};action("删除"){fields.removeAt(i)}
+                Button({editing=false},enabled=f.str("name").isNotBlank()){Text(if(LocalEnglish.current)"Done" else "完成")}
+            }
         }
     }}
     chips{listOf("安全码","备用邮箱","绑定手机","恢复码","自定义").forEachIndexed{i,s->action("＋"+tr(s)){
@@ -174,7 +191,7 @@ fun structure(x:JSONObject)=JSONObject().put("name",x.str("name")).put("ids",JSO
                 modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=7,
                 placeholder={Text(tr("粘贴一条账号信息，可直接修改\n支持分行、标签或 ---- 分隔"),style=MaterialTheme.typography.bodyMedium)},
                 shape=RoundedCornerShape(14.dp),isError=error!=null,
-                keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false,keyboardType=KeyboardType.Password),
+                keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false,keyboardType=KeyboardType.Text),
                 visualTransformation=if(visible)VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon=if(raw.isEmpty())null else {{EyeButton(visible){visible=!visible}}}
             )

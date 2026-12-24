@@ -9,7 +9,7 @@ class FlowTest {
     @Test fun createSaveAndUnlock(){
         Assume.assumeTrue(ui.activity.packageName.endsWith(".qa") && ui.activity.people.isEmpty())
         fun type(i:Int,s:String){ui.onAllNodes(hasSetTextAction())[i].performScrollTo().performTextInput(s)}
-        fun click(s:String){ui.onNodeWithText(s).performScrollTo().performClick()}
+        fun click(s:String){ui.onNodeWithText(s).apply{if(!isDisplayed())performScrollTo()}.performClick()}
         fun waitFor(s:String){ui.waitUntil(30000){ui.onAllNodesWithText(s).fetchSemanticsNodes().isNotEmpty()}}
         val p="demo-test-321"
         click("＋ 添加用户");type(0,"QA user");type(1,p);type(2,p);click("创建保险库")
@@ -28,6 +28,8 @@ class FlowTest {
         click("粘贴")
         ui.onNodeWithText("核对识别结果").assertDoesNotExist()
         val draft=ui.onAllNodes(hasSetTextAction())[0]
+        draft.performTextInput("中文输入")
+        draft.assertTextContains("中文输入",substring=true)
         draft.performTextReplacement("tester")
         click("识别")
         waitFor("请将账号、密码分行，或按名称、账号、密码分三行复制")
@@ -111,14 +113,21 @@ class FlowTest {
         assertEquals(" password ",ui.activity.db!!.rows("accounts").first().str("pass"))
         ui.onNodeWithText("＋").performClick()
         type(1,"DemoBank");type(3,"974201");type(4,"SalaryCard")
-        click("＋自定义");type(5,"Branch");type(6,"Hangzhou")
+        click("＋自定义");type(5,"Branch\n开户网点");type(6,"Hangzhou\n杭州支行")
+        click("完成")
+        ui.onNodeWithText("Hangzhou\n杭州支行").assertExists()
+        ui.onNodeWithText("普通文本").assertDoesNotExist()
         click("保存账号");waitFor("DemoBank")
+        click("DemoBank");waitFor("更新账号")
+        ui.onNodeWithText("Branch\n开户网点").assertExists()
+        ui.onNodeWithText("Hangzhou\n杭州支行").assertExists()
+        ui.onNodeWithText("普通文本").assertDoesNotExist()
+        click("返回")
         assertEquals("",ui.activity.db!!.rows("accounts").last().str("user"))
-        ui.onNodeWithText("标签").performClick()
         click("银行  1")
         waitFor("DemoBank")
         ui.onNodeWithText("Sample").assertDoesNotExist()
-        click("银行  ×")
+        click("银行  1")
         waitFor("Sample")
         val search=ui.onNode(hasSetTextAction())
         search.performScrollTo().performClick().performTextReplacement("salArY zhou")
@@ -139,7 +148,7 @@ class FlowTest {
         ui.onNodeWithText("置顶").performClick()
         ui.waitUntil(10000){ui.activity.db!!.rows("accounts").any{it.optBoolean("pinned")}}
         ui.waitForIdle()
-        assertTrue(ui.onNodeWithText("Sample").fetchSemanticsNode().boundsInRoot.top <= ui.onNodeWithText("DemoBank").fetchSemanticsNode().boundsInRoot.top)
+        assertTrue(ui.onNodeWithText("Sample").getUnclippedBoundsInRoot().top < ui.onNodeWithText("DemoBank").getUnclippedBoundsInRoot().top)
         holdSample()
         ui.onNodeWithText("编辑账号").performClick()
         ui.onNode(isToggleable()).performScrollTo().assertIsOn().performClick()

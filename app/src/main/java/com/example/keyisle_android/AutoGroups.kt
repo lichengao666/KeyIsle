@@ -41,9 +41,11 @@ internal fun autoGroups(records:List<Pair<String,String>>):List<AutoGroup>{
         if(name.isBlank())continue
         val normalized=java.text.Normalizer.normalize(name,java.text.Normalizer.Form.NFKC)
             .lowercase().replace(" ","")
+        if(normalized.all{it.isDigit()})continue
         val matches=rules.filter{(_,words)->words.any{normalized.contains(it)}}.map{it.first}
         val labels=matches.ifEmpty{listOf(baseName(name))}
         for(label in labels){
+            if(label.all{it.isDigit()})continue
             val key=label.lowercase()
             titles.putIfAbsent(key,label)
             groups.getOrPut(key){linkedSetOf()}.add(id)

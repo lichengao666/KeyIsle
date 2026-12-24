@@ -24,13 +24,14 @@ import androidx.activity.compose.BackHandler
         ProfileForm(a,editing!!){editing=null}
         return
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
+    Column(Modifier.fillMaxSize().padding(horizontal=24.dp)){
         Row(Modifier.fillMaxWidth()){
             if(id.isNotEmpty())TextButton({a.lock()},enabled=!a.busy){Text(t("返回","Back"))}
             Spacer(Modifier.weight(1f))
             TextButton({a.language(!a.english)}){Text(t("English","简体中文"))}
         }
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical=12.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
         IsleLogo(82)
         Text(t("密屿","KeyIsle"),fontSize=34.sp,fontFamily=FontFamily.Serif)
         Text(t("你的密码，你的孤岛。","Your passwords. Your island."),color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -74,6 +75,7 @@ import androidx.activity.compose.BackHandler
             }
         }
     }
+    }
 }
 
 @Composable private fun ProfileForm(a:MainActivity,id:String,close:()->Unit){
@@ -85,11 +87,12 @@ import androidx.activity.compose.BackHandler
     var p by remember{mutableStateOf("")}
     var again by remember{mutableStateOf("")}
     var deleting by remember{mutableStateOf(false)}
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+    Column(Modifier.fillMaxSize().padding(horizontal=18.dp)){
         Row(verticalAlignment=Alignment.CenterVertically){
             TextButton(close,enabled=!a.busy){Text(t("返回","Back"))}
             Text(if(create)t("创建用户","Create user") else t("管理用户","Manage user"),style=MaterialTheme.typography.titleLarge)
         }
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical=14.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
         input(t("用户名","User name"),name){name=it}
         Text(t("头像颜色","Avatar color"))
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){
@@ -114,6 +117,7 @@ import androidx.activity.compose.BackHandler
             else {a.create(name,color,if(protect)p else "");if(a.creating)close()}
         },Modifier.fillMaxWidth(),enabled=!a.busy){Text(if(create)t("创建保险库","Create vault") else t("保存","Save"))}
         if(!create)TextButton({deleting=true},enabled=!a.busy){Text(t("删除用户","Delete user"),color=MaterialTheme.colorScheme.error)}
+    }
     }
     if(deleting)AlertDialog({deleting=false},title={Text(a.nickname(id))},text={
         Text(t("将永久删除此用户的全部本地数据，无法撤销。请先确认已有可用备份。","Permanently delete this user's local vault? Check your backup first. This cannot be undone."))
